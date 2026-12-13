@@ -97,6 +97,7 @@ def validate(state, action):
 
 app = Lucido(
     intent=Intent("latency", "Minimize path delay without exceeding capacity."),
+    # FakeProvider deliberately tests the gate with an invalid path.
     provider=FakeProvider({
         "responses": [{
             "primary_decision": {
@@ -115,6 +116,22 @@ app = Lucido(
     recovery=lambda state, action, verification: Action(
         "route", {"path": "edge-a"}
     ),
+    action_schema={
+        "type": "object",
+        "required": ["name", "parameters"],
+        "properties": {
+            "name": {"type": "string", "enum": ["route"]},
+            "parameters": {
+                "type": "object",
+                "required": ["path"],
+                "properties": {
+                    "path": {"type": "string", "enum": ["edge-a", "core"]}
+                },
+                "additionalProperties": False,
+            },
+        },
+        "additionalProperties": False,
+    },
     evidence_dir="examples/integration/runs-callback",
 )
 
@@ -128,9 +145,10 @@ reparar a proposta, LUCIDO tenta as estratégias em `fallbacks`.
 `intent` é o objetivo persistente. Troque-o com `app.set_intent(...)` ou passe
 `intent=...` em uma chamada a `decide` para um override pontual. Já
 `prompt_template` define a estrutura do prompt e, por padrão, recebe tanto o
-Intent quanto o snapshot da rede. Filtros, `action_schema`, tiers de modelo e
-autoscaling são opcionais. Por padrão, cada decisão gera evidência JSONL em
-`lucido-runs/`.
+Intent quanto o snapshot da rede. O `action_schema` restrito é obrigatório por
+padrão; só use `allow_unconstrained=True` quando aceitar o risco adicional de
+saídas fora do domínio. Filtros, tiers de modelo e autoscaling são opcionais.
+Cada decisão gera evidência JSONL em `lucido-runs/` por padrão.
 
 ## 2. O caminho mais curto: o exemplo toy
 

@@ -66,6 +66,22 @@ def apply(network_state, action):
 def safe_route(network_state):
     return Action("route", {"path": "edge-a"})
 
+route_schema = {
+    "type": "object",
+    "required": ["name", "parameters"],
+    "properties": {
+        "name": {"type": "string", "enum": ["route"]},
+        "parameters": {
+            "type": "object",
+            "required": ["path"],
+            "properties": {
+                "path": {"type": "string", "enum": ["edge-a", "core"]}
+            },
+            "additionalProperties": False,
+        },
+    },
+    "additionalProperties": False,
+}
 
 lucido = Lucido(
     intent=Intent(
@@ -73,6 +89,8 @@ lucido = Lucido(
         "Minimize end-to-end delay while respecting link capacity.",
         {"objective": "minimize delay_ms", "direction": "lower is better"},
     ),
+    # FakeProvider scripts a bad answer to exercise recovery; real providers
+    # receive route_schema and constrain generation to its allowed paths.
     provider=FakeProvider({
         "responses": [{
             "primary_decision": {
@@ -87,6 +105,7 @@ lucido = Lucido(
     apply=apply,
     fallbacks={"safe_route": safe_route},
     recovery=lambda state, action, result: Action("route", {"path": "edge-a"}),
+    action_schema=route_schema,
 )
 
 decision = lucido.decide(state=state)
@@ -99,7 +118,11 @@ This example runs without a model server. Replace `FakeProvider` with
 is called only after the action passes the hard gate. `fallbacks` maps stable
 names to functions that receive the current state and return an `Action`.
 
-The default action schema expects:
+The schema above constrains action names and parameters. LUCIDO requires an
+`action_schema` by default; supply a domain-specific schema and, when needed, a
+`parse_action=` callback. The permissive generic schema is available only through
+the explicit `allow_unconstrained=True` opt-out, which emits a runtime warning
+and increases hallucination risk. The output envelope is:
 
 ```json
 {
@@ -108,9 +131,6 @@ The default action schema expects:
   "reasoning": "..."
 }
 ```
-
-Use `action_schema=` and `parse_action=` when the network needs a domain-specific
-action shape.
 
 ## Intent and prompt template
 
@@ -171,3 +191,10 @@ from lucido import DecisionEngine, SessionRunner
 Main modules include `lucido.types`, `lucido.protocols`, `lucido.engine`,
 `lucido.context`, `lucido.evidence`, `lucido.registry`, and `lucido.providers`.
 The command line offers `lucido run`, `lucido plugins`, and `lucido validate`.
+
+## Development
+
+```bash
+pip install -e ".[dev]" -e ./examples/plugins -e ./examples/custom_system
+python -m pytest -q
+```

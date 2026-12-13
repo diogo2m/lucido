@@ -4,7 +4,7 @@ The low-level pipeline remains available for advanced integrations; ``Lucido``
 is the production-oriented, explicit-state entry point.
 """
 
-from .app import DEFAULT_ACTION_SCHEMA, Lucido
+from .app import UNCONSTRAINED_ACTION_SCHEMA, Lucido
 from .autoscaling import AsymmetricAutoscaler, TierTransition
 from .config import Run, build_run, load_config
 from .context import ContextPipeline
@@ -86,7 +86,7 @@ __all__ = [
     "Decision",
     "DecisionEngine",
     "DecisionOutcome",
-    "DEFAULT_ACTION_SCHEMA",
+    "UNCONSTRAINED_ACTION_SCHEMA",
     "DefaultPromptTemplate",
     "DriftAction",
     "Entity",

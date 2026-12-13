@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import warnings
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,7 +31,7 @@ from .types import (
     VerificationEvent,
 )
 
-DEFAULT_ACTION_SCHEMA: Mapping[str, Any] = {
+UNCONSTRAINED_ACTION_SCHEMA: Mapping[str, Any] = {
     "type": "object",
     "required": ["name", "parameters"],
     "properties": {
@@ -163,6 +164,7 @@ class _NetworkCallbacks:
         parse_action: Optional[Callable[[Mapping[str, Any]], Action]],
         intent_scorer: Any,
         fallback_names: Sequence[str],
+        allow_unconstrained: bool,
     ) -> None:
         self.original_state = network_state
         self.state = state_view
@@ -172,6 +174,7 @@ class _NetworkCallbacks:
         self._parse_action = parse_action
         self.intent_scorer = intent_scorer
         self._fallback_names = tuple(fallback_names)
+        self.allow_unconstrained = allow_unconstrained
 
     def reset(self, seed: int = 0) -> None:
         return None
@@ -190,6 +193,14 @@ class _NetworkCallbacks:
         )
         if not isinstance(action_schema, Mapping):
             raise ConfigError("action_schema must return a JSON Schema object")
+        if (
+            not self.allow_unconstrained
+            and action_schema == UNCONSTRAINED_ACTION_SCHEMA
+        ):
+            raise ConfigError(
+                "a domain-restricted action_schema is required by default; set "
+                "allow_unconstrained=True to opt out"
+            )
         return {
             "type": "object",
             "required": ["primary_decision", "heuristic_vote", "reasoning"],
@@ -267,6 +278,7 @@ class Lucido:
         action_schema: Optional[
             Mapping[str, Any] | Callable[[Mapping[str, Any]], Mapping[str, Any]]
         ] = None,
+        allow_unconstrained: bool = False,
         parse_action: Optional[Callable[[Mapping[str, Any]], Action]] = None,
         prompt_template: Any = None,
         context: Any = None,
@@ -335,8 +347,27 @@ class Lucido:
             if recovery is not None and not callable(getattr(recovery, "repair", None))
             else recovery
         )
+        if not allow_unconstrained and (
+            action_schema is None or action_schema == UNCONSTRAINED_ACTION_SCHEMA
+        ):
+            raise ConfigError(
+                "a domain-restricted action_schema is required by default; set "
+                "allow_unconstrained=True to opt out"
+            )
+        if allow_unconstrained and (
+            action_schema is None or action_schema == UNCONSTRAINED_ACTION_SCHEMA
+        ):
+            warnings.warn(
+                "using LUCIDO's open action schema increases the chance of "
+                "invalid or hallucinated actions",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+        self.allow_unconstrained = bool(allow_unconstrained)
         self.action_schema = (
-            action_schema if action_schema is not None else DEFAULT_ACTION_SCHEMA
+            action_schema
+            if action_schema is not None
+            else UNCONSTRAINED_ACTION_SCHEMA
         )
         self.parse_action = parse_action
         self.intent_scorer = intent_scorer
@@ -416,6 +447,7 @@ class Lucido:
             parse_action=self.parse_action,
             intent_scorer=intent_scorer,
             fallback_names=[name for name, _ in self.fallback_items],
+            allow_unconstrained=self.allow_unconstrained,
         )
         key = run_key or self._new_run_key()
         run_config = {
