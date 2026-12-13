@@ -1,0 +1,106 @@
+{
+  "scenario": {
+    "plugin": "toy_placement",
+    "config": {
+      "entity_count": 6
+    }
+  },
+  "model_tiers": [
+    {
+      "plugin": "fake",
+      "config": {
+        "model": "T1-small",
+        "responses": [
+          {
+            "primary_decision": {
+              "node": "phantom-node"
+            },
+            "heuristic_vote": "lowest_latency",
+            "reasoning": "try the closest node"
+          },
+          {
+            "primary_decision": {
+              "node": "phantom-node"
+            },
+            "heuristic_vote": "lowest_latency",
+            "reasoning": "reuse the closest node"
+          }
+        ]
+      }
+    },
+    {
+      "plugin": "fake",
+      "config": {
+        "model": "T2-stronger",
+        "responses": [
+          {
+            "primary_decision": {
+              "node": "edge-b"
+            },
+            "heuristic_vote": "least_loaded",
+            "reasoning": "edge-b has enough free capacity"
+          },
+          {
+            "primary_decision": {
+              "node": "edge-a"
+            },
+            "heuristic_vote": "least_loaded",
+            "reasoning": "edge-a is close"
+          },
+          {
+            "primary_decision": {
+              "node": "core"
+            },
+            "heuristic_vote": "least_loaded",
+            "reasoning": "core has enough free capacity"
+          },
+          {
+            "primary_decision": {
+              "node": "core"
+            },
+            "heuristic_vote": "least_loaded",
+            "reasoning": "core still has enough free capacity"
+          }
+        ]
+      }
+    }
+  ],
+  "autoscaler": {
+    "window": 5,
+    "failure_threshold": 0.3,
+    "consecutive_failures": 2,
+    "clean_decisions": 2
+  },
+  "repair": {
+    "plugin": "toy_reanchor",
+    "config": {}
+  },
+  "heuristics": [
+    "first_fit",
+    "least_loaded",
+    "lowest_latency"
+  ],
+  "intent": {
+    "name": "latency",
+    "description": "Place each request on a feasible node with low delay.",
+    "parameters": {
+      "objective": "minimize latency_ms",
+      "direction": "lower is better"
+    }
+  },
+  "fallback": {
+    "plugin": "vote_window",
+    "config": {
+      "window": 5
+    }
+  },
+  "evidence": {
+    "plugin": "jsonl",
+    "config": {
+      "path": "examples/integration/runs-lucido",
+      "prompt_storage": "hash"
+    }
+  },
+  "seed": 1,
+  "max_decisions": 6
+}

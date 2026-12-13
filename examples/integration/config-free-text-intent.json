@@ -1,0 +1,37 @@
+{
+  "scenario": {"plugin": "toy_placement", "config": {}},
+  "provider": {
+    "plugin": "fake",
+    "config": {
+      "responses": [
+        {
+          "primary_decision": {"node": "core"},
+          "heuristic_vote": "least_loaded",
+          "reasoning": "the core node has the most free capacity"
+        },
+        {
+          "primary_decision": {"node": "edge-b"},
+          "heuristic_vote": "least_loaded",
+          "reasoning": "edge-b has the lowest delay"
+        },
+        {
+          "primary_decision": {"node": "core"},
+          "heuristic_vote": "first_fit",
+          "reasoning": "the core node has room"
+        }
+      ]
+    }
+  },
+  "heuristics": ["first_fit", "least_loaded", "lowest_latency"],
+  "intent": "minimize latency",
+  "intent_policy": {"plugin": "keyword_intents", "config": {}},
+  "fallback": {"plugin": "vote_window", "config": {"window": 5}},
+  "memory": {"plugin": "in_memory", "config": {}},
+  "evidence": {
+    "plugin": "jsonl",
+    "config": {"path": "examples/integration/runs", "prompt_storage": "hash"}
+  },
+  "on_intent_drift": "observe",
+  "seed": 1,
+  "max_decisions": 3
+}

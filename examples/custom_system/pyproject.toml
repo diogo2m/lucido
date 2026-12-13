@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "custom-system-example"
+version = "0.1.0"
+description = "Minimal authorial LUCIDO system used by the tutorial."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.entry-points."lucido.scenarios"]
+task_placement = "custom_system.scenario:TaskScenario"
+
+[project.entry-points."lucido.heuristics"]
+first_available = "custom_system.heuristics:FirstAvailable"
+fastest_worker = "custom_system.heuristics:FastestWorker"
+least_loaded_worker = "custom_system.heuristics:LeastLoadedWorker"
+
+[tool.hatch.build.targets.wheel]
+packages = ["custom_system"]

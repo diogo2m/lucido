@@ -1,0 +1,39 @@
+{
+  "scenario": {"plugin": "wan_te", "config": {}},
+  "provider": {
+    "plugin": "fake",
+    "config": {
+      "responses": [
+        {
+          "primary_decision": {"splits": {"p1": 0.34, "p2": 0.33, "p3": 0.33}},
+          "heuristic_vote": "wan_equal_split",
+          "reasoning": "spread the commodity"
+        },
+        {
+          "primary_decision": {"splits": {"p1": 1.0, "p2": 0.0, "p3": 0.0}},
+          "heuristic_vote": "wan_equal_split",
+          "reasoning": "p1 has the lowest delay"
+        },
+        {
+          "primary_decision": {"splits": {"p1": 0.34, "p2": 0.33, "p3": 0.33}},
+          "heuristic_vote": "wan_equal_split",
+          "reasoning": "spread the last commodity"
+        }
+      ]
+    }
+  },
+  "heuristics": ["wan_equal_split", "wan_lowest_delay", "wan_headroom"],
+  "intent": {
+    "name": "balance",
+    "description": "Spread each commodity across paths without concentrating load.",
+    "parameters": {"objective": "minimize the maximum path share", "direction": "lower is better"}
+  },
+  "fallback": {"plugin": "vote_window", "config": {"window": 5}},
+  "evidence": {
+    "plugin": "jsonl",
+    "config": {"path": "examples/integration/runs-wan", "prompt_storage": "hash"}
+  },
+  "on_intent_drift": "observe",
+  "seed": 1,
+  "max_decisions": 3
+}

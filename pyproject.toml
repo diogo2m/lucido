@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lucido"
+version = "0.1.0"
+description = "Budget-aware, hallucination-resistant decisions for network control."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+providers = ["requests>=2.31", "python-dotenv>=1.0"]
+viz = ["matplotlib>=3.7", "numpy>=1.24"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+lucido = "lucido.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["lucido"]

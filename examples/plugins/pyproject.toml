@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lucido-examples"
+version = "0.1.0"
+description = "Example plugins for the LUCIDO network decision framework."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.entry-points."lucido.scenarios"]
+toy_placement = "lucido_examples.toy:ToyScenario"
+sfc_partitioning = "lucido_examples.sfc:SFCScenario"
+abr_streaming = "lucido_examples.abr:ABRScenario"
+wan_te = "lucido_examples.wan:WANScenario"
+
+[project.entry-points."lucido.heuristics"]
+first_fit = "lucido_examples.heuristics:FirstFit"
+least_loaded = "lucido_examples.heuristics:LeastLoaded"
+lowest_latency = "lucido_examples.heuristics:LowestLatency"
+sfc_first_fit = "lucido_examples.sfc:SFCFirstFit"
+sfc_lowest_delay = "lucido_examples.sfc:SFCLowestDelay"
+sfc_best_fit = "lucido_examples.sfc:SFCBestFit"
+abr_conservative = "lucido_examples.abr:ABRConservative"
+abr_max_quality = "lucido_examples.abr:ABRMaxQuality"
+abr_throughput_guard = "lucido_examples.abr:ABRThroughputGuard"
+wan_equal_split = "lucido_examples.wan:WANEqualSplit"
+wan_lowest_delay = "lucido_examples.wan:WANLowestDelay"
+wan_headroom = "lucido_examples.wan:WANHeadroom"
+
+[project.entry-points."lucido.intent"]
+keyword_intents = "lucido_examples.intent:KeywordIntentPolicy"
+
+[project.entry-points."lucido.repairs"]
+toy_reanchor = "lucido_examples.toy:ToyRepair"
+
+[tool.hatch.build.targets.wheel]
+packages = ["lucido_examples"]

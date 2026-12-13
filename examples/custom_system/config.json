@@ -1,0 +1,39 @@
+{
+  "scenario": {"plugin": "task_placement", "config": {}},
+  "provider": {
+    "plugin": "fake",
+    "config": {
+      "responses": [
+        {
+          "primary_decision": {"worker": "gpu-c"},
+          "heuristic_vote": "fastest_worker",
+          "reasoning": "gpu-c has the most free capacity"
+        },
+        {
+          "primary_decision": {"worker": "gpu-b"},
+          "heuristic_vote": "fastest_worker",
+          "reasoning": "gpu-b is the fastest worker"
+        },
+        {
+          "primary_decision": {"worker": "gpu-b"},
+          "heuristic_vote": "least_loaded_worker",
+          "reasoning": "gpu-b is fast"
+        }
+      ]
+    }
+  },
+  "heuristics": ["first_available", "fastest_worker", "least_loaded_worker"],
+  "intent": {
+    "name": "latency",
+    "description": "Minimize the job completion time on a feasible worker.",
+    "parameters": {"objective": "minimize completion_ms", "direction": "lower is better"}
+  },
+  "fallback": {"plugin": "vote_window", "config": {"window": 5}},
+  "evidence": {
+    "plugin": "jsonl",
+    "config": {"path": "examples/custom_system/runs", "prompt_storage": "hash"}
+  },
+  "on_intent_drift": "observe",
+  "seed": 1,
+  "max_decisions": 3
+}

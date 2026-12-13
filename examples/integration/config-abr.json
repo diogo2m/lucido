@@ -1,0 +1,39 @@
+{
+  "scenario": {"plugin": "abr_streaming", "config": {}},
+  "provider": {
+    "plugin": "fake",
+    "config": {
+      "responses": [
+        {
+          "primary_decision": {"tier_kbps": 4300},
+          "heuristic_vote": "abr_conservative",
+          "reasoning": "maximize quality"
+        },
+        {
+          "primary_decision": {"tier_kbps": 1200},
+          "heuristic_vote": "abr_conservative",
+          "reasoning": "keep the service floor"
+        },
+        {
+          "primary_decision": {"tier_kbps": 2850},
+          "heuristic_vote": "abr_max_quality",
+          "reasoning": "the buffer is healthy"
+        }
+      ]
+    }
+  },
+  "heuristics": ["abr_conservative", "abr_max_quality", "abr_throughput_guard"],
+  "intent": {
+    "name": "quality",
+    "description": "Maximize QoE without rebuffering or dropping below the service floor.",
+    "parameters": {"objective": "maximize normalized QoE", "direction": "higher is better"}
+  },
+  "fallback": {"plugin": "vote_window", "config": {"window": 5}},
+  "evidence": {
+    "plugin": "jsonl",
+    "config": {"path": "examples/integration/runs-abr", "prompt_storage": "hash"}
+  },
+  "on_intent_drift": "observe",
+  "seed": 1,
+  "max_decisions": 3
+}

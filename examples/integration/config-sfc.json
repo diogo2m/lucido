@@ -1,0 +1,39 @@
+{
+  "scenario": {"plugin": "sfc_partitioning", "config": {}},
+  "provider": {
+    "plugin": "fake",
+    "config": {
+      "responses": [
+        {
+          "primary_decision": {"placement": {"firewall": "dc-c", "load-balancer": "dc-c"}},
+          "heuristic_vote": "sfc_best_fit",
+          "reasoning": "dc-c has the most spare capacity"
+        },
+        {
+          "primary_decision": {"placement": {"inspector": "dc-b", "cache": "dc-b"}},
+          "heuristic_vote": "sfc_best_fit",
+          "reasoning": "dc-b fits both VNFs"
+        },
+        {
+          "primary_decision": {"placement": {"nat": "dc-a"}},
+          "heuristic_vote": "sfc_first_fit",
+          "reasoning": "dc-a has free CPU"
+        }
+      ]
+    }
+  },
+  "heuristics": ["sfc_first_fit", "sfc_lowest_delay", "sfc_best_fit"],
+  "intent": {
+    "name": "latency",
+    "description": "Place every VNF on feasible hosts with the lowest chain delay.",
+    "parameters": {"objective": "minimize chain latency_ms", "direction": "lower is better"}
+  },
+  "fallback": {"plugin": "vote_window", "config": {"window": 5}},
+  "evidence": {
+    "plugin": "jsonl",
+    "config": {"path": "examples/integration/runs-sfc", "prompt_storage": "hash"}
+  },
+  "on_intent_drift": "observe",
+  "seed": 1,
+  "max_decisions": 3
+}
